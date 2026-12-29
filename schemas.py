@@ -15,3 +15,17 @@ class Usercreated(UserBase):  # GET - return
     id : int
     class Config:
         orm_mode  = True
+
+class Namechange(BaseModel):
+    name : str
+
+class Phonechange(BaseModel):
+    phone : int  
+
+class Gmailchange(BaseModel):
+    gmail : str 
+
+class Majorchange(BaseModel):
+    major : str
+    
+           
