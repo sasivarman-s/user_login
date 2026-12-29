@@ -1,4 +1,5 @@
 from pydantic import BaseModel
+from typing import Optional
 
 class UserBase(BaseModel):   # basic details
     name : str
@@ -27,5 +28,9 @@ class Gmailchange(BaseModel):
 
 class Majorchange(BaseModel):
     major : str
-    
-           
+
+# class UserUpdate(BaseModel):
+#     name: Optional[str] = None
+#     phone: Optional[int] = None
+#     gmail: Optional[str] = None
+#     major: Optional[str] = None

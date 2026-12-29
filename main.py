@@ -32,21 +32,26 @@ def Create_user(user:Usercreate , db: Session = Depends(get_db)):
     db.refresh(db_user)
     return db_user
 
+# @app.put("/users/{user_id}")
+# def update_user(user_id: int, user_data: UserUpdate, db: Session = Depends(get_db)):
 
-# /users endpoint -> get (get all user data)
-@app.get("/users",response_model=list[Usercreated])
-def get_all_user(db:Session = Depends(get_db)):
-    return db.query(User).all()
+#     user = db.query(User).filter(User.user_id == user_id).first()
 
+#     if not user:
+#         raise HTTPException(status_code=404, detail="User not found")
 
-# /user/{__} endpoint -> get (getting particular user data)
-@app.get("/user/{user_id}",response_model=Usercreated)
-def get_user(user_id: int , db : Session = Depends(get_db)):
-    user = db.query(User).filter(User.id == user_id).first()
-    if not user:
-        raise HTTPException(status_code=404,detail="user id not found --or-- user doesn't exist.")
-    else:
-        return user
+#     update_data = user_data.model_dump(exclude_unset=True)
+
+#     for key, value in update_data.items():
+#         setattr(user, key, value)
+
+#     db.commit()
+#     db.refresh(user)
+
+#     return {
+#         "message": "User updated successfully",
+#         "user": user
+#     }
 
 
 # /updt/{__} endpoint -> put  (updating or changing user data)
@@ -104,6 +109,24 @@ def updt_major(user_id:int,major:Majorchange,db:Session = Depends(get_db)):
     db.commit()
     db.refresh(user)
     return user
+
+
+# /users endpoint -> get (get all user data)
+@app.get("/users",response_model=list[Usercreated])
+def get_all_user(db:Session = Depends(get_db)):
+    return db.query(User).all()
+
+
+# /user/{__} endpoint -> get (getting particular user data)
+@app.get("/user/{user_id}",response_model=Usercreated)
+def get_user(user_id: int , db : Session = Depends(get_db)):
+    user = db.query(User).filter(User.id == user_id).first()
+    if not user:
+        raise HTTPException(status_code=404,detail="user id not found --or-- user doesn't exist.")
+    else:
+        return user
+
+
 
 # /del/{__} endpoint -> delete (deleting user data)
 @app.delete("/del/{user_id}")
