@@ -1,10 +1,11 @@
-from fastapi import FastAPI,Depends,HTTPException,status
+from fastapi import FastAPI,Depends,HTTPException,Request,Response
 from schemas import Usercreate, Usercreated,Namechange,Phonechange,Gmailchange,Majorchange,UserUpdate
 from sqlalchemy.orm import Session
 from database import SessioLocal , Base, engine
 from models import User
 from jose import JWTError,jwt
 from datetime import datetime,timedelta
+import time
 Base.metadata.create_all(bind = engine)
 
 app = FastAPI()
@@ -17,14 +18,31 @@ def get_db():
     finally:
         db.close()
 
+@app.middleware("http")
+async def API_Hit_duration(request:Request,call_next):
+    path = request.url
+    start_time = time.time()
+    response = await call_next(request)
+    end_time = time.time()
+    process_time = end_time - start_time
+    print("Execution time: ",process_time)
+    print("path:",path)
+
+    return response
+
+def get_method():
+    print("get request checked")
+
+def post_method():
+    print("post method checked")    
 
 # / endpoint -> get (home page)
-@app.get("/")
+@app.get("/",dependencies=[Depends(get_method)])
 def index_page():
     return {"message" : "Welcome to Login page" , "status" : "Server is running_200_ok","methods" : "GET,POST,PUT,DELETE methods"}
 
 # /create endpoint -> post  (create a new user on db)
-@app.post("/create",response_model=Usercreated)
+@app.post("/create",dependencies=[Depends(post_method)],response_model=Usercreated)
 def Create_user(user:Usercreate , db: Session = Depends(get_db)):
     db_user = User(**user.model_dump())
     db.add(db_user)
@@ -69,7 +87,7 @@ def update_user(id: int, user_data: UserUpdate, db: Session = Depends(get_db)):
     }
 
 # /users endpoint -> get (get all user data)
-@app.get("/users",response_model=list[Usercreated])
+@app.get("/users",dependencies=[Depends(get_method)],response_model=list[Usercreated])
 def get_all_user(db:Session = Depends(get_db)):
     return db.query(User).all()
 
