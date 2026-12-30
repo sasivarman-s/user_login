@@ -1,3 +1,4 @@
+""""
 
 # /updt/{__} endpoint -> put  (updating or changing user data)
 @app.put("/updt/{user_id}",response_model=Usercreated)
@@ -54,3 +55,5 @@ def updt_major(user_id:int,major:Majorchange,db:Session = Depends(get_db)):
     db.commit()
     db.refresh(user)
     return user
+
+    """
