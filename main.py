@@ -1,11 +1,12 @@
 from fastapi import FastAPI,Depends,HTTPException,Request,Response
-from schemas import Usercreate, Usercreated,Namechange,Phonechange,Gmailchange,Majorchange,UserUpdate
+from schemas import Usercreate, Usercreated,UserUpdate,UserLogin
 from sqlalchemy.orm import Session
-from database import SessioLocal , Base, engine
+from database import SessioLocal,Base,engine
 from models import User
 from jose import JWTError,jwt
 from datetime import datetime,timedelta
 import time
+from security import hash_password,verify_password
 Base.metadata.create_all(bind = engine)
 
 app = FastAPI()
@@ -44,10 +45,13 @@ def index_page():
 # /create endpoint -> post  (create a new user on db)
 @app.post("/create",dependencies=[Depends(post_method)],response_model=Usercreated)
 def Create_user(user:Usercreate , db: Session = Depends(get_db)):
-    db_user = User(**user.model_dump())
+    user_data = user.model_dump()
+    user_data["password"] = hash_password(user_data["password"])
+    db_user = User(**user_data)
     db.add(db_user)
     db.commit()
     db.refresh(db_user)
+
     return db_user
 
 
@@ -113,3 +117,20 @@ def del_user(user_id:int, db: Session = Depends(get_db)):
     db.commit()
     return {"message" : "User data deleted successfully."}
 
+@app.post("/login")
+def login(user:UserLogin,db:Session = Depends(get_db)):
+    db_user = db.query(User).filter(User.gmail == user.gmail).first()
+
+    if not db_user:
+        raise HTTPException(status_code=404,detail="Invalid email or password")
+
+    if not verify_password(user.password,db_user.password):
+        raise HTTPException(status_code=401,detail="Invalid email or password")
+
+    return {
+        "message" : "Login successful",
+        "username" : db_user.name,
+        "phone" : db_user.phone,
+        "gmail" : db_user.gmail,
+        "major" : db_user.major
+    }

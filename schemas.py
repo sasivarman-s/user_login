@@ -8,8 +8,8 @@ class UserBase(BaseModel):   # basic details
     major : str
 
 
-class Usercreate(UserBase):   # POST - create
-    pass
+class Usercreate(UserBase):    # post - create
+    password: str
 
 
 class Usercreated(UserBase):  # GET - return
@@ -35,3 +35,8 @@ class UserUpdate(BaseModel):
     phone : Optional[int] = None
     gmail : Optional[str] = None
     major : Optional[str] = None    
+
+
+class UserLogin(BaseModel):
+    gmail: str
+    password: str    

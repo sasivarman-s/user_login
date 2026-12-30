@@ -8,3 +8,4 @@ class User(Base):
     phone = Column(Integer,nullable=False)
     gmail = Column(String)
     major = Column(String,default="Unknown")
+    password = Column(String,nullable=True)
