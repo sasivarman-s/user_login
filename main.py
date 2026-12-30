@@ -39,7 +39,7 @@ def post_method():
 # / endpoint -> get (home page)
 @app.get("/",dependencies=[Depends(get_method)])
 def index_page():
-    return {"message" : "Welcome to Login page" , "status" : "Server is running_200_ok","methods" : "GET,POST,PUT,DELETE methods"}
+    return {"message" : "Welcome to Login page" , "status" : "Server is running_200_ok","methods" : "GET,POST,PUT,PATCH,DELETE methods"}
 
 # /create endpoint -> post  (create a new user on db)
 @app.post("/create",dependencies=[Depends(post_method)],response_model=Usercreated)
