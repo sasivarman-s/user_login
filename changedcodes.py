@@ -56,4 +56,24 @@ def updt_major(user_id:int,major:Majorchange,db:Session = Depends(get_db)):
     db.refresh(user)
     return user
 
+
+    -----------------------------------------------------------------------------------------------------------------------
+
+    @app.get("/protected")
+    def protected_route(token: str = Depends(oauth2_scheme)):
+
+    payload = verify_access_token(token)
+
+    if payload is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired token"
+        )
+
+    return {
+        "message": "You accessed a protected route",
+        "user_id": payload["sub"]
+    }
+
+
     """

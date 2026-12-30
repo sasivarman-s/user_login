@@ -7,6 +7,7 @@ from jose import JWTError,jwt
 from datetime import datetime,timedelta
 import time
 from security import hash_password,verify_password
+from auth import create_access_token, verify_access_token,oauth2_scheme
 Base.metadata.create_all(bind = engine)
 
 app = FastAPI()
@@ -30,6 +31,40 @@ async def API_Hit_duration(request:Request,call_next):
     print("path:",path)
 
     return response
+
+def get_current_user(
+    token: str = Depends(oauth2_scheme),
+    db: Session = Depends(get_db)
+):
+
+    payload = verify_access_token(token)
+
+    if payload is None:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid or expired token",
+            headers={"WWW-Authenticate": "Bearer"}
+        )
+
+    user_id = payload.get("sub")
+
+    if user_id is None:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid token"
+        )
+
+    db_user = db.query(User).filter(
+        User.id == int(user_id)
+    ).first()
+
+    if db_user is None:
+        raise HTTPException(
+            status_code=401,
+            detail="User not found"
+        )
+
+    return db_user
 
 def get_method():
     print("get request checked")
@@ -127,10 +162,49 @@ def login(user:UserLogin,db:Session = Depends(get_db)):
     if not verify_password(user.password,db_user.password):
         raise HTTPException(status_code=401,detail="Invalid email or password")
 
+    access_token = create_access_token(data={"sub":str(db_user.id)})
+
     return {
         "message" : "Login successful",
+        "access token" : access_token,
+        "token type" : "bearer",
         "username" : db_user.name,
         "phone" : db_user.phone,
         "gmail" : db_user.gmail,
         "major" : db_user.major
+    }
+
+
+@app.get("/generate-token")
+def generate_token():
+
+    token = create_access_token(
+        data={"sub": "1"}
+    )
+
+    return {"access_token": token}    
+
+
+@app.get("/verify-token")
+def verify_token():
+
+    token = create_access_token(
+        data={"sub": "1"}
+    )
+
+    result = verify_access_token(token)
+
+    return result
+
+
+@app.get("/protected")
+def protected_route(
+    current_user: User = Depends(get_current_user)
+):
+
+    return {
+        "message": "Welcome!",
+        "username": current_user.name,
+        "gmail": current_user.gmail,
+        "major": current_user.major
     }
