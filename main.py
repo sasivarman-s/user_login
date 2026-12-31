@@ -53,6 +53,26 @@ def get_current_user(
 
     return db_user
 
+ 
+
+def get_current_admin(current_user:User=Depends(get_current_user)):
+    if current_user.role!="admin":
+        raise HTTPException(status_code=403,detail="Admin access required!")
+
+    return current_user
+
+def require_role(*roles: str):
+
+    def role_checker(current_user: User = Depends(get_current_user)
+    ):
+        if current_user.role not in roles:
+            raise HTTPException(status_code=403,detail="Access denied")
+
+        return current_user
+
+    return role_checker
+
+
 def get_method():
     print("get request checked")
 
@@ -149,7 +169,7 @@ def login(user:UserLogin,db:Session = Depends(get_db)):
     if not verify_password(user.password,db_user.password):
         raise HTTPException(status_code=401,detail="Invalid email or password")
 
-    access_token = create_access_token(data={"sub":str(db_user.id)})
+    access_token = create_access_token(data={"sub":str(db_user.id),"role" : db_user.role})
 
     return {
         "message" : "Login successful",
@@ -194,4 +214,29 @@ def protected_route(
         "username": current_user.name,
         "gmail": current_user.gmail,
         "major": current_user.major
+    }
+
+@app.get("/admin")
+def admin_dashboard(admin: User = Depends(get_current_admin)):
+    return {
+            "message" : "Welcome Admin!",
+            "name" : admin.name,
+            "role" : admin.role
+         }
+
+@app.get("/manager")
+def manager_dashboard(user: User = Depends(require_role("manager"))):
+    return {"message": "Welcome Manager!"}
+
+
+@app.get("/user")
+def user_dashboard(user: User = Depends(require_role("user"))):
+    return {"message": "Welcome User!"}
+
+
+@app.get("/dashboard")
+def dashboard(user: User = Depends(require_role("admin", "manager"))):
+    return {
+        "message": "Welcome to dashboard",
+        "role": user.role
     }

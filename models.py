@@ -9,3 +9,4 @@ class User(Base):
     gmail = Column(String)
     major = Column(String,default="Unknown")
     password = Column(String,nullable=True)
+    role = Column(String, default="user", nullable=False)
