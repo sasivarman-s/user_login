@@ -3,7 +3,7 @@ from schemas import Usercreate, Usercreated,UserUpdate,UserLogin
 from sqlalchemy.orm import Session
 from database import SessioLocal,Base,engine
 from models import User
-from jose import JWTError,jwt
+# from jose import JWTError,jwt
 from datetime import datetime,timedelta
 import time
 from security import hash_password,verify_password
@@ -33,36 +33,23 @@ async def API_Hit_duration(request:Request,call_next):
     return response
 
 def get_current_user(
-    token: str = Depends(oauth2_scheme),
-    db: Session = Depends(get_db)
-):
+    token: str = Depends(oauth2_scheme),db: Session = Depends(get_db)):
 
     payload = verify_access_token(token)
 
     if payload is None:
         raise HTTPException(
-            status_code=401,
-            detail="Invalid or expired token",
-            headers={"WWW-Authenticate": "Bearer"}
-        )
+            status_code=401,detail="Invalid or expired token",headers={"WWW-Authenticate": "Bearer"})
 
     user_id = payload.get("sub")
 
     if user_id is None:
-        raise HTTPException(
-            status_code=401,
-            detail="Invalid token"
-        )
+        raise HTTPException(status_code=401,detail="Invalid token")
 
-    db_user = db.query(User).filter(
-        User.id == int(user_id)
-    ).first()
+    db_user = db.query(User).filter(User.id == int(user_id)).first()
 
     if db_user is None:
-        raise HTTPException(
-            status_code=401,
-            detail="User not found"
-        )
+        raise HTTPException(status_code=401,detail="User not found")
 
     return db_user
 
