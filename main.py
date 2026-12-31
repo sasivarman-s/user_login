@@ -1,4 +1,5 @@
 from fastapi import FastAPI,Depends,HTTPException,Request,Response
+from fastapi import APIRouter
 from schemas import Usercreate, Usercreated,UserUpdate,UserLogin
 from sqlalchemy.orm import Session
 from database import SessioLocal,Base,engine
@@ -11,6 +12,7 @@ from auth import create_access_token, verify_access_token,oauth2_scheme
 Base.metadata.create_all(bind = engine)
 
 app = FastAPI()
+
 
 # Dependency for DB session
 def get_db():
@@ -72,6 +74,7 @@ def require_role(*roles: str):
 
     return role_checker
 
+admin_router = APIRouter(prefix="/admin", tags=["Admin"],dependencies=[Depends(require_role("admin"))])
 
 def get_method():
     print("get request checked")
@@ -234,9 +237,17 @@ def user_dashboard(user: User = Depends(require_role("user"))):
     return {"message": "Welcome User!"}
 
 
-@app.get("/dashboard")
-def dashboard(user: User = Depends(require_role("admin", "manager"))):
+# @app.get("/dashboard")
+# def dashboard(user: User = Depends(require_role("admin", "manager"))):
+#     return {
+#         "message": "Welcome to dashboard",
+#         "role": user.role
+#     }
+
+@admin_router.get("/dashboard")
+def admin_dashboard():
     return {
-        "message": "Welcome to dashboard",
-        "role": user.role
+        "message" : "welcome Admin"
     }
+
+app.include_router(admin_router)
