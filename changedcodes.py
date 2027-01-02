@@ -75,5 +75,4 @@ def updt_major(user_id:int,major:Majorchange,db:Session = Depends(get_db)):
         "user_id": payload["sub"]
     }
 
-
     """
