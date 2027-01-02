@@ -1,42 +1,68 @@
-from pydantic import BaseModel
+
+from pydantic import BaseModel, Field, EmailStr,field_validator,model_validator
 from typing import Optional
 
-class UserBase(BaseModel):   # basic details
-    name : str
-    phone : int
-    gmail : str | None = None
-    major : str
+class UserBase(BaseModel):
+    name: str = Field(min_length=3, max_length=18)
+    phone: str = Field(min_length=10, max_length=20)
+    gmail: EmailStr | None = None
+    major: str = Field(min_length=2, max_length=10)
+
+    @field_validator("phone")
+    @classmethod
+    def validate_phone(cls, value):
+        if not value.isdigit():
+            raise ValueError("Phone number must contain only digits")
+
+        return value
 
 
-class Usercreate(UserBase):    # post - create
-    password: str
+class Usercreate(UserBase):
+    password: str = Field(min_length=8)
+    confirm_password: str
+
+    @model_validator(mode="after")
+    def check_password(self):
+        if self.password != self.confirm_password:
+            raise ValueError("Passwords do not match")
+
+        return self
 
 
-class Usercreated(UserBase):  # GET - return
-    id : int
-    class Config:
-        orm_mode  = True
+class Usercreated(BaseModel):
+    id: int
+    name: str
+    phone: str
+    gmail: str | None = None
+    major: str
+    role: str
+
+    model_config = {"from_attributes": True}
+
 
 class Namechange(BaseModel):
-    name : str
+    name: str
+
 
 class Phonechange(BaseModel):
-    phone : int  
+    phone: str
+
 
 class Gmailchange(BaseModel):
-    gmail : str 
+    gmail: str
+
 
 class Majorchange(BaseModel):
-    major : str
+    major: str
 
 
 class UserUpdate(BaseModel):
-    name : Optional[str] = None
-    phone : Optional[int] = None
-    gmail : Optional[str] = None
-    major : Optional[str] = None    
+    name: Optional[str] = None
+    phone: Optional[str] = None
+    gmail: Optional[str] = None
+    major: Optional[str] = None
 
 
 class UserLogin(BaseModel):
-    gmail: str
-    password: str    
+    gmail: EmailStr
+    password: str

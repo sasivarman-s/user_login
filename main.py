@@ -91,6 +91,7 @@ def index_page():
 @app.post("/create",dependencies=[Depends(post_method)],response_model=Usercreated)
 def Create_user(user:Usercreate , db: Session = Depends(get_db)):
     user_data = user.model_dump()
+    user_data = user.model_dump(exclude={"confirm_password"}) #removes the conform password from dict,coz we got form sqlalchemy but not in db
     user_data["password"] = hash_password(user_data["password"])
     db_user = User(**user_data)
     db.add(db_user)
